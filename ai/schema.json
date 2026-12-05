@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["name", "description", "reference", "amount", "mock", "expected"],
+    "properties": {
+      "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+      "description": {"type": "string", "description": "What interaction this case verifies."},
+      "reference": {"type": "string"},
+      "amount": {"type": "number"},
+      "mock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["behavior"],
+        "properties": {
+          "behavior": {
+            "enum": ["returns_result", "raises", "returns_invalid", "unused"],
+            "description": "returns_result: charge returns a PaymentResult; raises: charge raises an exception; returns_invalid: charge returns something that is NOT a PaymentResult (interface error); unused: charge is never reached."
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["accepted", "transaction_id"],
+            "properties": {
+              "accepted": {"type": "boolean"},
+              "transaction_id": {"type": ["string", "null"]}
+            }
+          },
+          "exception": {"type": "string", "description": "Name of a Python built-in exception raised by charge."},
+          "invalid_return": {"description": "Any JSON value returned by charge instead of a PaymentResult."}
+        },
+        "allOf": [
+          {"if": {"properties": {"behavior": {"const": "returns_result"}}},
+           "then": {"required": ["result"]}},
+          {"if": {"properties": {"behavior": {"const": "raises"}}},
+           "then": {"required": ["exception"]}},
+          {"if": {"properties": {"behavior": {"const": "returns_invalid"}}},
+           "then": {"required": ["invalid_return"]}}
+        ]
+      },
+      "expected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "transaction_id", "error", "gateway_called"],
+        "properties": {
+          "status": {"enum": ["confirmed", "cancelled", null]},
+          "transaction_id": {"type": ["string", "null"]},
+          "error": {"type": ["string", "null"], "description": "Name of the Python built-in exception raised by OrderService.create, or null."},
+          "gateway_called": {"type": "boolean", "description": "Whether PaymentGateway.charge must be called exactly once."}
+        }
+      }
+    }
+  }
+}

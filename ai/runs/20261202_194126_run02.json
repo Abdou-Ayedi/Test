@@ -1,0 +1,132 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0.2,
+  "timestamp": "2026-12-02T19:41:33",
+  "valid": true,
+  "cases": [
+    {
+      "name": "accepted_payment_success",
+      "reference": "order123",
+      "amount": 100.0,
+      "mock": {
+        "result": {
+          "accepted": true,
+          "transaction_id": "tx123"
+        },
+        "exception": null
+      },
+      "expected": {
+        "status": "confirmed",
+        "error": null
+      }
+    },
+    {
+      "name": "rejected_payment",
+      "reference": "order124",
+      "amount": 50.0,
+      "mock": {
+        "result": {
+          "accepted": false,
+          "transaction_id": null
+        },
+        "exception": null
+      },
+      "expected": {
+        "status": "cancelled",
+        "error": null
+      }
+    },
+    {
+      "name": "gateway_runtime_error",
+      "reference": "order125",
+      "amount": 75.0,
+      "mock": {
+        "result": null,
+        "exception": "RuntimeError"
+      },
+      "expected": {
+        "status": null,
+        "error": "RuntimeError"
+      }
+    },
+    {
+      "name": "gateway_timeout_error",
+      "reference": "order126",
+      "amount": 80.0,
+      "mock": {
+        "result": null,
+        "exception": "TimeoutError"
+      },
+      "expected": {
+        "status": null,
+        "error": "TimeoutError"
+      }
+    },
+    {
+      "name": "invalid_input_empty_reference",
+      "reference": "",
+      "amount": 10.0,
+      "mock": {
+        "result": null,
+        "exception": null
+      },
+      "expected": {
+        "status": null,
+        "error": "ValueError"
+      }
+    },
+    {
+      "name": "invalid_input_negative_amount",
+      "reference": "order127",
+      "amount": -5.0,
+      "mock": {
+        "result": null,
+        "exception": null
+      },
+      "expected": {
+        "status": null,
+        "error": "ValueError"
+      }
+    },
+    {
+      "name": "invalid_input_zero_amount",
+      "reference": "order128",
+      "amount": 0.0,
+      "mock": {
+        "result": null,
+        "exception": null
+      },
+      "expected": {
+        "status": null,
+        "error": "ValueError"
+      }
+    },
+    {
+      "name": "gateway_invalid_result_type",
+      "reference": "order129",
+      "amount": 20.0,
+      "mock": {
+        "result": null,
+        "exception": null
+      },
+      "expected": {
+        "status": null,
+        "error": "TypeError"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "latency_seconds": 3.975,
+      "tokens": {
+        "prompt": 1814,
+        "completion": 1266
+      },
+      "raw_response": "{\"tests\":[{\"name\":\"accepted_payment_success\",\"reference\":\"order123\",\"amount\":100.0,\"mock\":{\"result\":{\"accepted\":true,\"transaction_id\":\"tx123\"},\"exception\":null},\"expected\":{\"status\":\"confirmed\",\"error\":null}},{\"name\":\"rejected_payment\",\"reference\":\"order124\",\"amount\":50.0,\"mock\":{\"result\":{\"accepted\":false,\"transaction_id\":null},\"exception\":null},\"expected\":{\"status\":\"cancelled\",\"error\":null}},{\"name\":\"gateway_runtime_error\",\"reference\":\"order125\",\"amount\":75.0,\"mock\":{\"result\":null,\"exception\":\"RuntimeError\"},\"expected\":{\"status\":null,\"error\":\"RuntimeError\"}},{\"name\":\"gateway_timeout_error\",\"reference\":\"order126\",\"amount\":80.0,\"mock\":{\"result\":null,\"exception\":\"TimeoutError\"},\"expected\":{\"status\":null,\"error\":\"TimeoutError\"}},{\"name\":\"invalid_input_empty_reference\",\"reference\":\"\",\"amount\":10.0,\"mock\":{\"result\":null,\"exception\":null},\"expected\":{\"status\":null,\"error\":\"ValueError\"}},{\"name\":\"invalid_input_negative_amount\",\"reference\":\"order127\",\"amount\":-5.0,\"mock\":{\"result\":null,\"exception\":null},\"expected\":{\"status\":null,\"error\":\"ValueError\"}},{\"name\":\"invalid_input_zero_amount\",\"reference\":\"order128\",\"amount\":0.0,\"mock\":{\"result\":null,\"exception\":null},\"expected\":{\"status\":null,\"error\":\"ValueError\"}},{\"name\":\"gateway_invalid_result_type\",\"reference\":\"order129\",\"amount\":20.0,\"mock\":{\"result\":null,\"exception\":null},\"expected\":{\"status\":null,\"error\":\"TypeError\"}}]}",
+      "cases_count": 8,
+      "valid_cases": 8,
+      "errors": []
+    }
+  ]
+}

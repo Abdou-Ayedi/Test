@@ -1,0 +1,10 @@
+{
+  "generated_suite_passed": true,
+  "generated_suite_time_seconds": 0.969,
+  "manual_suite_passed": true,
+  "manual_suite_time_seconds": 0.938,
+  "stability": 1.0,
+  "injected_interface_defects": 1,
+  "detected_interface_defects": 1,
+  "interface_detection_rate": 1.0
+}

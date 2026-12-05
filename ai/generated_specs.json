@@ -1,0 +1,138 @@
+[
+  {
+    "name": "accepted_payment_success",
+    "description": "Payment accepted with transaction id",
+    "reference": "order123",
+    "amount": 100.0,
+    "mock": {
+      "behavior": "returns_result",
+      "result": {
+        "accepted": true,
+        "transaction_id": "tx123"
+      }
+    },
+    "expected": {
+      "status": "confirmed",
+      "transaction_id": "tx123",
+      "error": null,
+      "gateway_called": true
+    }
+  },
+  {
+    "name": "rejected_payment",
+    "description": "Payment rejected by gateway",
+    "reference": "order124",
+    "amount": 50.0,
+    "mock": {
+      "behavior": "returns_result",
+      "result": {
+        "accepted": false,
+        "transaction_id": null
+      }
+    },
+    "expected": {
+      "status": "cancelled",
+      "transaction_id": null,
+      "error": null,
+      "gateway_called": true
+    }
+  },
+  {
+    "name": "gateway_raises_runtime",
+    "description": "Gateway raises RuntimeError",
+    "reference": "order125",
+    "amount": 75.0,
+    "mock": {
+      "behavior": "raises",
+      "exception": "RuntimeError"
+    },
+    "expected": {
+      "status": null,
+      "transaction_id": null,
+      "error": "RuntimeError",
+      "gateway_called": true
+    }
+  },
+  {
+    "name": "gateway_returns_invalid_dict",
+    "description": "Gateway returns invalid object",
+    "reference": "order126",
+    "amount": 20.0,
+    "mock": {
+      "behavior": "returns_invalid",
+      "invalid_return": {
+        "error": "bad"
+      }
+    },
+    "expected": {
+      "status": null,
+      "transaction_id": null,
+      "error": "TypeError",
+      "gateway_called": true
+    }
+  },
+  {
+    "name": "empty_reference",
+    "description": "Empty reference triggers validation error",
+    "reference": "",
+    "amount": 10.0,
+    "mock": {
+      "behavior": "unused"
+    },
+    "expected": {
+      "status": null,
+      "transaction_id": null,
+      "error": "ValueError",
+      "gateway_called": false
+    }
+  },
+  {
+    "name": "zero_amount",
+    "description": "Zero amount triggers validation error",
+    "reference": "order127",
+    "amount": 0,
+    "mock": {
+      "behavior": "unused"
+    },
+    "expected": {
+      "status": null,
+      "transaction_id": null,
+      "error": "ValueError",
+      "gateway_called": false
+    }
+  },
+  {
+    "name": "negative_amount",
+    "description": "Negative amount triggers validation error",
+    "reference": "order128",
+    "amount": -5,
+    "mock": {
+      "behavior": "unused"
+    },
+    "expected": {
+      "status": null,
+      "transaction_id": null,
+      "error": "ValueError",
+      "gateway_called": false
+    }
+  },
+  {
+    "name": "accepted_payment_no_txid",
+    "description": "Payment accepted without transaction id",
+    "reference": "order129",
+    "amount": 30.0,
+    "mock": {
+      "behavior": "returns_result",
+      "result": {
+        "accepted": true,
+        "transaction_id": null
+      }
+    },
+    "expected": {
+      "status": "confirmed",
+      "transaction_id": null,
+      "error": null,
+      "gateway_called": true
+    }
+  }
+]

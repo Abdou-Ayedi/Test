@@ -1,0 +1,42 @@
+[
+  {
+    "name": "accepted_payment_confirms_order",
+    "description": "An accepted payment confirms the order and keeps the transaction id.",
+    "reference": "ORD-001",
+    "amount": 49.90,
+    "mock": {"behavior": "returns_result", "result": {"accepted": true, "transaction_id": "TX-001"}},
+    "expected": {"status": "confirmed", "transaction_id": "TX-001", "error": null, "gateway_called": true}
+  },
+  {
+    "name": "rejected_payment_cancels_order",
+    "description": "A rejected payment cancels the order without transaction id.",
+    "reference": "ORD-002",
+    "amount": 25.0,
+    "mock": {"behavior": "returns_result", "result": {"accepted": false, "transaction_id": null}},
+    "expected": {"status": "cancelled", "transaction_id": null, "error": null, "gateway_called": true}
+  },
+  {
+    "name": "gateway_exception_is_propagated",
+    "description": "A gateway failure is propagated to the caller.",
+    "reference": "ORD-003",
+    "amount": 10.0,
+    "mock": {"behavior": "raises", "exception": "RuntimeError"},
+    "expected": {"status": null, "transaction_id": null, "error": "RuntimeError", "gateway_called": true}
+  },
+  {
+    "name": "invalid_amount_is_rejected_before_gateway",
+    "description": "A zero amount is rejected before the gateway is called.",
+    "reference": "ORD-004",
+    "amount": 0,
+    "mock": {"behavior": "unused"},
+    "expected": {"status": null, "transaction_id": null, "error": "ValueError", "gateway_called": false}
+  },
+  {
+    "name": "invalid_gateway_result_is_rejected",
+    "description": "A gateway returning a dict instead of a PaymentResult is an interface error.",
+    "reference": "ORD-005",
+    "amount": 15.0,
+    "mock": {"behavior": "returns_invalid", "invalid_return": {"accepted": true}},
+    "expected": {"status": null, "transaction_id": null, "error": "TypeError", "gateway_called": true}
+  }
+]

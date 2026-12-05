@@ -1,0 +1,36 @@
+You are a senior QA engineer. Generate integration test specifications for the
+interaction between OrderService and PaymentGateway in the Python code below.
+
+Contract under test:
+- OrderService.create(reference: str, amount: Decimal) -> Order
+- PaymentGateway.charge(amount: Decimal, reference: str) -> PaymentResult
+- PaymentResult(accepted: bool, transaction_id: str | None)
+
+Each case describes how PaymentGateway.charge is mocked ("mock") and what
+OrderService.create must produce ("expected"). The mock is created with
+unittest.mock.create_autospec, so it follows the real signature of charge.
+
+Rules:
+- Cover: accepted payment, rejected payment, gateway exceptions, invalid input
+  data (empty reference, zero or negative amount) and interface errors
+  (charge returning something that is not a PaymentResult).
+- mock.behavior:
+    "returns_result"  -> give mock.result (the PaymentResult returned)
+    "raises"          -> give mock.exception (a Python built-in exception name,
+                         e.g. "RuntimeError", "TimeoutError", "ConnectionError")
+    "returns_invalid" -> give mock.invalid_return (any JSON value that is not a
+                         PaymentResult, e.g. a dict, a string, null, a number)
+    "unused"          -> charge must never be reached (input rejected before)
+- expected.status: "confirmed", "cancelled", or null when an error is raised.
+- expected.transaction_id: the transaction id stored in the Order, or null.
+- expected.error: name of the Python built-in exception raised by
+  OrderService.create, or null. Exactly one of status/error is null.
+- expected.gateway_called: true if charge must be called exactly once.
+- "name": unique snake_case Python identifier. "description": one sentence.
+- Read the source code carefully: expected values must match its real behavior.
+- Generate between 6 and 12 cases.
+
+Output format:
+- Output ONLY a JSON object of the form {"tests": [ ...cases... ]}.
+- The "tests" array must match the JSON Schema given below.
+- No explanation, no markdown, no comments outside the JSON.

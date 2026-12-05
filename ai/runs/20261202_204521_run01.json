@@ -1,0 +1,153 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0.2,
+  "timestamp": "2026-12-02T20:45:26",
+  "valid": true,
+  "cases": [
+    {
+      "name": "accepted_payment",
+      "description": "accepted payment creates confirmed order with transaction id",
+      "reference": "order123",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": "tx123"
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": "tx123",
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "rejected_payment",
+      "description": "rejected payment creates cancelled order",
+      "reference": "order124",
+      "amount": 50.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": false,
+          "transaction_id": null
+        }
+      },
+      "expected": {
+        "status": "cancelled",
+        "transaction_id": null,
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "gateway_runtime_error",
+      "description": "gateway raises RuntimeError propagates as error",
+      "reference": "order125",
+      "amount": 75.5,
+      "mock": {
+        "behavior": "raises",
+        "exception": "RuntimeError"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "RuntimeError",
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "gateway_timeout_error",
+      "description": "gateway raises TimeoutError propagates as error",
+      "reference": "order126",
+      "amount": 20.0,
+      "mock": {
+        "behavior": "raises",
+        "exception": "TimeoutError"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "TimeoutError",
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "invalid_gateway_return",
+      "description": "gateway returns invalid type causing TypeError",
+      "reference": "order127",
+      "amount": 30.0,
+      "mock": {
+        "behavior": "returns_invalid",
+        "invalid_return": "not a PaymentResult"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "TypeError",
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "empty_reference",
+      "description": "empty reference raises ValueError before calling gateway",
+      "reference": "",
+      "amount": 10.0,
+      "mock": {
+        "behavior": "unused"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "zero_amount",
+      "description": "zero amount raises ValueError before calling gateway",
+      "reference": "order128",
+      "amount": 0,
+      "mock": {
+        "behavior": "unused"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "negative_amount",
+      "description": "negative amount raises ValueError before calling gateway",
+      "reference": "order129",
+      "amount": -5,
+      "mock": {
+        "behavior": "unused"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "latency_seconds": 4.558,
+      "tokens": {
+        "prompt": 1612,
+        "completion": 1738
+      },
+      "raw_response": "{\"tests\":[{\"name\":\"accepted_payment\",\"description\":\"accepted payment creates confirmed order with transaction id\",\"reference\":\"order123\",\"amount\":100.0,\"mock\":{\"behavior\":\"returns_result\",\"result\":{\"accepted\":true,\"transaction_id\":\"tx123\"}},\"expected\":{\"status\":\"confirmed\",\"transaction_id\":\"tx123\",\"error\":null,\"gateway_called\":true}},{\"name\":\"rejected_payment\",\"description\":\"rejected payment creates cancelled order\",\"reference\":\"order124\",\"amount\":50.0,\"mock\":{\"behavior\":\"returns_result\",\"result\":{\"accepted\":false,\"transaction_id\":null}},\"expected\":{\"status\":\"cancelled\",\"transaction_id\":null,\"error\":null,\"gateway_called\":true}},{\"name\":\"gateway_runtime_error\",\"description\":\"gateway raises RuntimeError propagates as error\",\"reference\":\"order125\",\"amount\":75.5,\"mock\":{\"behavior\":\"raises\",\"exception\":\"RuntimeError\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"RuntimeError\",\"gateway_called\":true}},{\"name\":\"gateway_timeout_error\",\"description\":\"gateway raises TimeoutError propagates as error\",\"reference\":\"order126\",\"amount\":20.0,\"mock\":{\"behavior\":\"raises\",\"exception\":\"TimeoutError\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"TimeoutError\",\"gateway_called\":true}},{\"name\":\"invalid_gateway_return\",\"description\":\"gateway returns invalid type causing TypeError\",\"reference\":\"order127\",\"amount\":30.0,\"mock\":{\"behavior\":\"returns_invalid\",\"invalid_return\":\"not a PaymentResult\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"TypeError\",\"gateway_called\":true}},{\"name\":\"empty_reference\",\"description\":\"empty reference raises ValueError before calling gateway\",\"reference\":\"\",\"amount\":10.0,\"mock\":{\"behavior\":\"unused\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"ValueError\",\"gateway_called\":false}},{\"name\":\"zero_amount\",\"description\":\"zero amount raises ValueError before calling gateway\",\"reference\":\"order128\",\"amount\":0,\"mock\":{\"behavior\":\"unused\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"ValueError\",\"gateway_called\":false}},{\"name\":\"negative_amount\",\"description\":\"negative amount raises ValueError before calling gateway\",\"reference\":\"order129\",\"amount\":-5,\"mock\":{\"behavior\":\"unused\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"ValueError\",\"gateway_called\":false}}]}",
+      "cases_count": 8,
+      "valid_cases": 8,
+      "errors": []
+    }
+  ]
+}

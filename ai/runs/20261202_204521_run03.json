@@ -1,0 +1,158 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0.2,
+  "timestamp": "2026-12-02T20:45:33",
+  "valid": true,
+  "cases": [
+    {
+      "name": "accepted_payment_success",
+      "description": "accepted payment returns confirmed order with transaction id",
+      "reference": "order123",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": "tx123"
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": "tx123",
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "rejected_payment",
+      "description": "rejected payment returns cancelled order",
+      "reference": "order124",
+      "amount": 50.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": false,
+          "transaction_id": null
+        }
+      },
+      "expected": {
+        "status": "cancelled",
+        "transaction_id": null,
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "gateway_raises_runtime",
+      "description": "gateway raises RuntimeError propagates as error",
+      "reference": "order125",
+      "amount": 75.0,
+      "mock": {
+        "behavior": "raises",
+        "exception": "RuntimeError"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "RuntimeError",
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "gateway_returns_invalid_type",
+      "description": "gateway returns non‑PaymentResult causing TypeError",
+      "reference": "order126",
+      "amount": 20.0,
+      "mock": {
+        "behavior": "returns_invalid",
+        "invalid_return": {
+          "foo": "bar"
+        }
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "TypeError",
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "empty_reference",
+      "description": "empty reference raises ValueError before gateway call",
+      "reference": "",
+      "amount": 10.0,
+      "mock": {
+        "behavior": "unused"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "zero_amount",
+      "description": "zero amount raises ValueError before gateway call",
+      "reference": "order127",
+      "amount": 0,
+      "mock": {
+        "behavior": "unused"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "negative_amount",
+      "description": "negative amount raises ValueError before gateway call",
+      "reference": "order128",
+      "amount": -5,
+      "mock": {
+        "behavior": "unused"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "accepted_payment_no_txid",
+      "description": "accepted payment with null transaction id returns confirmed order",
+      "reference": "order129",
+      "amount": 30.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": null
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": null,
+        "error": null,
+        "gateway_called": true
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "latency_seconds": 3.442,
+      "tokens": {
+        "prompt": 1612,
+        "completion": 1439
+      },
+      "raw_response": "{\"tests\":[{\"name\":\"accepted_payment_success\",\"description\":\"accepted payment returns confirmed order with transaction id\",\"reference\":\"order123\",\"amount\":100.0,\"mock\":{\"behavior\":\"returns_result\",\"result\":{\"accepted\":true,\"transaction_id\":\"tx123\"}},\"expected\":{\"status\":\"confirmed\",\"transaction_id\":\"tx123\",\"error\":null,\"gateway_called\":true}},{\"name\":\"rejected_payment\",\"description\":\"rejected payment returns cancelled order\",\"reference\":\"order124\",\"amount\":50.0,\"mock\":{\"behavior\":\"returns_result\",\"result\":{\"accepted\":false,\"transaction_id\":null}},\"expected\":{\"status\":\"cancelled\",\"transaction_id\":null,\"error\":null,\"gateway_called\":true}},{\"name\":\"gateway_raises_runtime\",\"description\":\"gateway raises RuntimeError propagates as error\",\"reference\":\"order125\",\"amount\":75.0,\"mock\":{\"behavior\":\"raises\",\"exception\":\"RuntimeError\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"RuntimeError\",\"gateway_called\":true}},{\"name\":\"gateway_returns_invalid_type\",\"description\":\"gateway returns non‑PaymentResult causing TypeError\",\"reference\":\"order126\",\"amount\":20.0,\"mock\":{\"behavior\":\"returns_invalid\",\"invalid_return\":{\"foo\":\"bar\"}},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"TypeError\",\"gateway_called\":true}},{\"name\":\"empty_reference\",\"description\":\"empty reference raises ValueError before gateway call\",\"reference\":\"\",\"amount\":10.0,\"mock\":{\"behavior\":\"unused\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"ValueError\",\"gateway_called\":false}},{\"name\":\"zero_amount\",\"description\":\"zero amount raises ValueError before gateway call\",\"reference\":\"order127\",\"amount\":0,\"mock\":{\"behavior\":\"unused\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"ValueError\",\"gateway_called\":false}},{\"name\":\"negative_amount\",\"description\":\"negative amount raises ValueError before gateway call\",\"reference\":\"order128\",\"amount\":-5,\"mock\":{\"behavior\":\"unused\"},\"expected\":{\"status\":null,\"transaction_id\":null,\"error\":\"ValueError\",\"gateway_called\":false}},{\"name\":\"accepted_payment_no_txid\",\"description\":\"accepted payment with null transaction id returns confirmed order\",\"reference\":\"order129\",\"amount\":30.0,\"mock\":{\"behavior\":\"returns_result\",\"result\":{\"accepted\":true,\"transaction_id\":null}},\"expected\":{\"status\":\"confirmed\",\"transaction_id\":null,\"error\":null,\"gateway_called\":true}}]}",
+      "cases_count": 8,
+      "valid_cases": 8,
+      "errors": []
+    }
+  ]
+}
