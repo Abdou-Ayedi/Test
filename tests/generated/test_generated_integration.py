@@ -1,7 +1,7 @@
 """Integration tests generated from ai/generated_specs.json by ai/export_tests.py. Do not edit."""
 
 from decimal import Decimal
-from unittest.mock import create_autospec
+from unittest.mock import Mock, create_autospec
 
 import pytest
 

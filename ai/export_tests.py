@@ -1,8 +1,7 @@
-"""Export JSON test specs (written by the LLM) to a pytest file.
+"""
+Role: turn each JSON case into a real pytest function.
 
-The LLM only describes test cases; this deterministic exporter writes the code.
-Mocks use create_autospec, so a call that does not match the real signature of
-PaymentGateway.charge fails the test (interface-defect detection).
+
 """
 
 import argparse
@@ -24,7 +23,7 @@ OUTPUT_PATH = ROOT / "tests" / "generated" / "test_generated_integration.py"
 HEADER = '''"""Integration tests generated from {source} by ai/export_tests.py. Do not edit."""
 
 from decimal import Decimal
-from unittest.mock import create_autospec
+from unittest.mock import Mock, create_autospec
 
 import pytest
 
@@ -46,10 +45,14 @@ def mock_setup(mock: dict) -> list[str]:
     return []  # unused: the gateway must not be reached
 
 
-def exported_test(spec: dict) -> str:
+def exported_test(spec: dict, strict: bool = True) -> str:
+    """strict=False gives a weak variant (Mock(spec=...), no call assertions),
+    used by eval/mutation.py to measure what the strong mocks bring."""
     expected = spec["expected"]
+    mock_factory = ("create_autospec(PaymentGateway, instance=True)" if strict
+                    else "Mock(spec=PaymentGateway)")
     lines = [
-        "gateway = create_autospec(PaymentGateway, instance=True)",
+        f"gateway = {mock_factory}",
         "service = OrderService(gateway)",
         f"reference = {spec['reference']!r}",
         f"amount = Decimal({str(spec['amount'])!r})",
@@ -69,14 +72,32 @@ def exported_test(spec: dict) -> str:
             "assert order.reference == reference",
             "assert order.amount == amount",
         ]
-    if expected["gateway_called"]:
+    if strict and expected["gateway_called"]:
         lines.append("gateway.charge.assert_called_once_with(amount=amount, reference=reference)")
-    else:
+    elif strict:
         lines.append("gateway.charge.assert_not_called()")
 
     doc = spec["description"].replace('"""', "'''")
     body = "\n".join(f"    {line}" if line else "" for line in lines)
     return f'def test_{spec["name"]}():\n    """{doc}"""\n{body}\n'
+
+
+def render(specs: list, source: str, strict: bool = True) -> tuple[str, int, list]:
+    """Return (pytest code, number of exported tests, skipped cases with reasons)."""
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    item_validator = Draft202012Validator(schema["items"])
+
+    tests, skipped = [], []
+    for spec in specs:
+        problems = [e.message for e in item_validator.iter_errors(spec)]
+        if not problems:
+            problems = case_errors(spec)
+        if problems:
+            skipped.append((spec.get("name", "?") if isinstance(spec, dict) else "?", problems))
+        else:
+            tests.append(exported_test(spec, strict))
+    code = HEADER.format(source=source) + "\n\n" + "\n\n".join(tests)
+    return code, len(tests), skipped
 
 
 def main():
@@ -88,24 +109,12 @@ def main():
     print(f"Reading specs from {spec_path}")
 
     specs = json.loads(spec_path.read_text(encoding="utf-8"))
-    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    item_validator = Draft202012Validator(schema["items"])
-
-    tests, skipped = [], []
-    for spec in specs:
-        problems = [e.message for e in item_validator.iter_errors(spec)]
-        if not problems:
-            problems = case_errors(spec)
-        if problems:
-            skipped.append((spec.get("name", "?"), problems))
-        else:
-            tests.append(exported_test(spec))
-
     source = spec_path.resolve().relative_to(ROOT).as_posix()
+    code, exported, skipped = render(specs, source)
+
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(HEADER.format(source=source) + "\n\n" + "\n\n".join(tests),
-                           encoding="utf-8")
-    print(f"Exported {len(tests)}/{len(specs)} tests to {OUTPUT_PATH.relative_to(ROOT)}")
+    OUTPUT_PATH.write_text(code, encoding="utf-8")
+    print(f"Exported {exported}/{len(specs)} tests to {OUTPUT_PATH.relative_to(ROOT)}")
     for name, problems in skipped:
         print(f"  skipped {name}: {'; '.join(problems)}")
 

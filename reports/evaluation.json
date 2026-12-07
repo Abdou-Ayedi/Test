@@ -1,10 +1,20 @@
 {
   "generated_suite_passed": true,
-  "generated_suite_time_seconds": 0.969,
+  "generated_suite_time_seconds": 1.019,
   "manual_suite_passed": true,
-  "manual_suite_time_seconds": 0.938,
+  "manual_suite_time_seconds": 0.985,
   "stability": 1.0,
-  "injected_interface_defects": 1,
-  "detected_interface_defects": 1,
-  "interface_detection_rate": 1.0
+  "injected_interface_defects": 10,
+  "detected_interface_defects": 9,
+  "interface_detection_rate": 0.9,
+  "manual_detection_rate": 0.5,
+  "weak_mock_detection_rate": 0.6,
+  "llm_runs_detection_rate": {
+    "min": 0.9,
+    "max": 1.0,
+    "mean": 0.933
+  },
+  "surviving_mutants_ai_current": [
+    "M02"
+  ]
 }
