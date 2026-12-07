@@ -1,0 +1,8 @@
+{
+  "_help": "Fill in with your own measured times (minutes). Leave null if not measured. Run python eval/evaluate.py again after editing.",
+  "manual_writing_minutes": null,
+  "manual_tests_written": 2,
+  "ai_review_minutes": null,
+  "ai_correction_minutes": null,
+  "notes": ""
+}

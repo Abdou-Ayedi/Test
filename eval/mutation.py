@@ -15,10 +15,7 @@ Usage:
 """
 
 import json
-import shutil
-import subprocess
 import sys
-import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -28,8 +25,8 @@ sys.path.insert(0, str(ROOT / "eval"))
 
 from export_tests import GENERATED_SPECS, render  # noqa: E402
 from mutants import MUTANTS, apply  # noqa: E402
+from runner import ORDERS, all_passed, run_pytest  # noqa: E402
 
-ORDERS = ROOT / "src" / "orders.py"
 REPORT_PATH = ROOT / "reports" / "mutation.json"
 
 
@@ -56,25 +53,11 @@ def collect_suites() -> dict[str, dict[str, str]]:
     return suites
 
 
-def run_suite(files: dict[str, str], orders_source: str) -> tuple[bool, str]:
-    """Run one suite against one version of orders.py. Return (passed, last output line)."""
-    with tempfile.TemporaryDirectory(prefix="mut_") as tmp:
-        tmp = Path(tmp)
-        shutil.copytree(ROOT / "src", tmp / "src",
-                        ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copy(ROOT / "pyproject.toml", tmp / "pyproject.toml")
-        (tmp / "src" / "orders.py").write_text(orders_source, encoding="utf-8")
-        tests = tmp / "tests"
-        tests.mkdir()
-        for name, code in files.items():
-            (tests / name).write_text(code, encoding="utf-8")
-
-        result = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"],
-            cwd=tmp, capture_output=True, text=True,
-        )
-        lines = result.stdout.strip().splitlines()
-        return result.returncode == 0, lines[-1] if lines else result.stderr.strip()
+def is_killed(baseline: dict[str, str], mutant: dict[str, str]) -> bool:
+    """Killed if a test that passes on the correct code does not pass on the mutant.
+    Tests that already fail on the correct code (wrong AI predictions) are ignored."""
+    return any(mutant.get(test) != "passed"
+               for test, outcome in baseline.items() if outcome == "passed")
 
 
 def main() -> int:
@@ -85,7 +68,7 @@ def main() -> int:
     jobs = {(s, "baseline"): (files, original) for s, files in suites.items()}
     jobs |= {(s, m.id): (files, mutated[m.id]) for s, files in suites.items() for m in MUTANTS}
     with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = {key: pool.submit(run_suite, *args) for key, args in jobs.items()}
+        futures = {key: pool.submit(run_pytest, *args) for key, args in jobs.items()}
     results = {key: f.result() for key, f in futures.items()}
 
     report = {
@@ -95,14 +78,14 @@ def main() -> int:
     }
 
     for suite in suites:
-        baseline_ok, baseline_out = results[(suite, "baseline")]
-        killed = [m.id for m in MUTANTS if not results[(suite, m.id)][0]]
+        baseline = results[(suite, "baseline")]
+        killed = [m.id for m in MUTANTS if is_killed(baseline, results[(suite, m.id)])]
         report["suites"][suite] = {
-            "baseline_passed": baseline_ok,
-            "baseline_output": baseline_out,
+            "baseline_passed": all_passed(baseline),
+            "failing_on_correct_code": [t for t, o in baseline.items() if o != "passed"],
             "killed": killed,
             "survived": [m.id for m in MUTANTS if m.id not in killed],
-            "mutation_score": round(len(killed) / len(MUTANTS), 3) if baseline_ok else None,
+            "mutation_score": round(len(killed) / len(MUTANTS), 3) if baseline else None,
         }
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -123,8 +106,9 @@ def main() -> int:
         for n in names))
     for n in names:
         if not report["suites"][n]["baseline_passed"]:
-            print(f"WARNING: {n} fails on the original code ({report['suites'][n]['baseline_output']}),"
-                  " its score is not meaningful.")
+            failing = report["suites"][n]["failing_on_correct_code"]
+            print(f"NOTE: {n} has {len(failing)} test(s) failing on the correct code "
+                  f"(wrong AI prediction, ignored for the score): {failing}")
     print(f"Report saved to {REPORT_PATH.relative_to(ROOT)}")
     return 0
 

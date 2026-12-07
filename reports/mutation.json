@@ -54,7 +54,7 @@
   "suites": {
     "ai_current": {
       "baseline_passed": true,
-      "baseline_output": "........                                                                 [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M03",
@@ -73,7 +73,7 @@
     },
     "manual": {
       "baseline_passed": true,
-      "baseline_output": "..                                                                       [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M02",
@@ -92,7 +92,7 @@
     },
     "ai_weak": {
       "baseline_passed": true,
-      "baseline_output": "........                                                                 [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M04",
         "M05",
@@ -111,7 +111,7 @@
     },
     "ai_run:20261202_204521_run01": {
       "baseline_passed": true,
-      "baseline_output": "........                                                                 [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M02",
@@ -129,7 +129,7 @@
     },
     "ai_run:20261202_204521_run02": {
       "baseline_passed": true,
-      "baseline_output": ".......                                                                  [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M02",
@@ -147,7 +147,7 @@
     },
     "ai_run:20261202_204521_run03": {
       "baseline_passed": true,
-      "baseline_output": "........                                                                 [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M03",
@@ -166,7 +166,7 @@
     },
     "ai_run:20261205_110037_run01": {
       "baseline_passed": true,
-      "baseline_output": "........                                                                 [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M03",
@@ -185,7 +185,7 @@
     },
     "ai_run:20261205_110037_run02": {
       "baseline_passed": true,
-      "baseline_output": ".........                                                                [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M03",
@@ -204,7 +204,7 @@
     },
     "ai_run:20261205_110037_run03": {
       "baseline_passed": true,
-      "baseline_output": "........                                                                 [100%]",
+      "failing_on_correct_code": [],
       "killed": [
         "M01",
         "M03",
