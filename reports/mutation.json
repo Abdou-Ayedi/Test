@@ -1,0 +1,225 @@
+{
+  "mutants": [
+    {
+      "id": "M01",
+      "category": "interface: call",
+      "description": "charge() arguments swapped"
+    },
+    {
+      "id": "M02",
+      "category": "interface: call",
+      "description": "amount rounded before being sent to the gateway"
+    },
+    {
+      "id": "M03",
+      "category": "interface: call",
+      "description": "charge() called twice (double payment)"
+    },
+    {
+      "id": "M04",
+      "category": "interface: return",
+      "description": "PaymentResult type check removed"
+    },
+    {
+      "id": "M05",
+      "category": "response handling",
+      "description": "accepted flag inverted"
+    },
+    {
+      "id": "M06",
+      "category": "response handling",
+      "description": "transaction_id not stored in the confirmed order"
+    },
+    {
+      "id": "M07",
+      "category": "error handling",
+      "description": "gateway exception swallowed, order silently cancelled"
+    },
+    {
+      "id": "M08",
+      "category": "call order",
+      "description": "amount validated AFTER calling the gateway"
+    },
+    {
+      "id": "M09",
+      "category": "input validation",
+      "description": "zero amount accepted (<= becomes <)"
+    },
+    {
+      "id": "M10",
+      "category": "input validation",
+      "description": "empty reference accepted"
+    }
+  ],
+  "suites": {
+    "ai_current": {
+      "baseline_passed": true,
+      "baseline_output": "........                                                                 [100%]",
+      "killed": [
+        "M01",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "survived": [
+        "M02"
+      ],
+      "mutation_score": 0.9
+    },
+    "manual": {
+      "baseline_passed": true,
+      "baseline_output": "..                                                                       [100%]",
+      "killed": [
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M06"
+      ],
+      "survived": [
+        "M04",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "mutation_score": 0.5
+    },
+    "ai_weak": {
+      "baseline_passed": true,
+      "baseline_output": "........                                                                 [100%]",
+      "killed": [
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M09",
+        "M10"
+      ],
+      "survived": [
+        "M01",
+        "M02",
+        "M03",
+        "M08"
+      ],
+      "mutation_score": 0.6
+    },
+    "ai_run:20261202_204521_run01": {
+      "baseline_passed": true,
+      "baseline_output": "........                                                                 [100%]",
+      "killed": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "survived": [],
+      "mutation_score": 1.0
+    },
+    "ai_run:20261202_204521_run02": {
+      "baseline_passed": true,
+      "baseline_output": ".......                                                                  [100%]",
+      "killed": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "survived": [],
+      "mutation_score": 1.0
+    },
+    "ai_run:20261202_204521_run03": {
+      "baseline_passed": true,
+      "baseline_output": "........                                                                 [100%]",
+      "killed": [
+        "M01",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "survived": [
+        "M02"
+      ],
+      "mutation_score": 0.9
+    },
+    "ai_run:20261205_110037_run01": {
+      "baseline_passed": true,
+      "baseline_output": "........                                                                 [100%]",
+      "killed": [
+        "M01",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "survived": [
+        "M02"
+      ],
+      "mutation_score": 0.9
+    },
+    "ai_run:20261205_110037_run02": {
+      "baseline_passed": true,
+      "baseline_output": ".........                                                                [100%]",
+      "killed": [
+        "M01",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "survived": [
+        "M02"
+      ],
+      "mutation_score": 0.9
+    },
+    "ai_run:20261205_110037_run03": {
+      "baseline_passed": true,
+      "baseline_output": "........                                                                 [100%]",
+      "killed": [
+        "M01",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10"
+      ],
+      "survived": [
+        "M02"
+      ],
+      "mutation_score": 0.9
+    }
+  }
+}
