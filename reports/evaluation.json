@@ -1,20 +1,392 @@
 {
-  "generated_suite_passed": true,
-  "generated_suite_time_seconds": 1.019,
-  "manual_suite_passed": true,
-  "manual_suite_time_seconds": 0.985,
-  "stability": 1.0,
-  "injected_interface_defects": 10,
-  "detected_interface_defects": 9,
-  "interface_detection_rate": 0.9,
-  "manual_detection_rate": 0.5,
-  "weak_mock_detection_rate": 0.6,
-  "llm_runs_detection_rate": {
-    "min": 0.9,
-    "max": 1.0,
-    "mean": 0.933
+  "legacy_runs_ignored": 3,
+  "error_rate": {
+    "generated": 48,
+    "schema_valid": 48,
+    "consistent": 48,
+    "correct": 48,
+    "error_rate_percent": 0.0,
+    "first_attempt_valid_runs": 6
   },
-  "surviving_mutants_ai_current": [
-    "M02"
+  "runs": [
+    {
+      "run": "20261202_204521_run01",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.2,
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "generation_seconds": 4.56,
+      "tokens": 3350,
+      "generated": 8,
+      "schema_valid": 8,
+      "consistent": 8,
+      "correct": 8,
+      "wrong_predictions": [],
+      "scenarios": {
+        "accepted": 1,
+        "rejected": 1,
+        "gateway_exception": 2,
+        "invalid_return": 1,
+        "invalid_input": 3
+      }
+    },
+    {
+      "run": "20261202_204521_run02",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.2,
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "generation_seconds": 3.69,
+      "tokens": 3272,
+      "generated": 7,
+      "schema_valid": 7,
+      "consistent": 7,
+      "correct": 7,
+      "wrong_predictions": [],
+      "scenarios": {
+        "accepted": 1,
+        "rejected": 1,
+        "gateway_exception": 1,
+        "invalid_return": 1,
+        "invalid_input": 3
+      }
+    },
+    {
+      "run": "20261202_204521_run03",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.2,
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "generation_seconds": 3.44,
+      "tokens": 3051,
+      "generated": 8,
+      "schema_valid": 8,
+      "consistent": 8,
+      "correct": 8,
+      "wrong_predictions": [],
+      "scenarios": {
+        "accepted": 2,
+        "rejected": 1,
+        "gateway_exception": 1,
+        "invalid_return": 1,
+        "invalid_input": 3
+      }
+    },
+    {
+      "run": "20261205_110037_run01",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.2,
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "generation_seconds": 3.56,
+      "tokens": 2856,
+      "generated": 8,
+      "schema_valid": 8,
+      "consistent": 8,
+      "correct": 8,
+      "wrong_predictions": [],
+      "scenarios": {
+        "accepted": 2,
+        "rejected": 1,
+        "gateway_exception": 1,
+        "invalid_input": 3,
+        "invalid_return": 1
+      }
+    },
+    {
+      "run": "20261205_110037_run02",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.2,
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "generation_seconds": 4.59,
+      "tokens": 3462,
+      "generated": 9,
+      "schema_valid": 9,
+      "consistent": 9,
+      "correct": 9,
+      "wrong_predictions": [],
+      "scenarios": {
+        "accepted": 2,
+        "rejected": 2,
+        "gateway_exception": 1,
+        "invalid_input": 3,
+        "invalid_return": 1
+      }
+    },
+    {
+      "run": "20261205_110037_run03",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.2,
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "generation_seconds": 5.23,
+      "tokens": 2984,
+      "generated": 8,
+      "schema_valid": 8,
+      "consistent": 8,
+      "correct": 8,
+      "wrong_predictions": [],
+      "scenarios": {
+        "accepted": 2,
+        "rejected": 1,
+        "gateway_exception": 1,
+        "invalid_return": 1,
+        "invalid_input": 3
+      }
+    }
+  ],
+  "stability": {
+    "ai_current": {
+      "repetitions": 10,
+      "tests": 8,
+      "flaky_tests": [],
+      "identical_results_rate": 1.0
+    },
+    "manual": {
+      "repetitions": 10,
+      "tests": 2,
+      "flaky_tests": [],
+      "identical_results_rate": 1.0
+    }
+  },
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "category": "interface: call",
+        "description": "charge() arguments swapped"
+      },
+      {
+        "id": "M02",
+        "category": "interface: call",
+        "description": "amount rounded before being sent to the gateway"
+      },
+      {
+        "id": "M03",
+        "category": "interface: call",
+        "description": "charge() called twice (double payment)"
+      },
+      {
+        "id": "M04",
+        "category": "interface: return",
+        "description": "PaymentResult type check removed"
+      },
+      {
+        "id": "M05",
+        "category": "response handling",
+        "description": "accepted flag inverted"
+      },
+      {
+        "id": "M06",
+        "category": "response handling",
+        "description": "transaction_id not stored in the confirmed order"
+      },
+      {
+        "id": "M07",
+        "category": "error handling",
+        "description": "gateway exception swallowed, order silently cancelled"
+      },
+      {
+        "id": "M08",
+        "category": "call order",
+        "description": "amount validated AFTER calling the gateway"
+      },
+      {
+        "id": "M09",
+        "category": "input validation",
+        "description": "zero amount accepted (<= becomes <)"
+      },
+      {
+        "id": "M10",
+        "category": "input validation",
+        "description": "empty reference accepted"
+      }
+    ],
+    "suites": {
+      "ai_current": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "survived": [
+          "M02"
+        ],
+        "mutation_score": 0.9
+      },
+      "manual": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M02",
+          "M03",
+          "M05",
+          "M06"
+        ],
+        "survived": [
+          "M04",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "mutation_score": 0.5
+      },
+      "ai_weak": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M09",
+          "M10"
+        ],
+        "survived": [
+          "M01",
+          "M02",
+          "M03",
+          "M08"
+        ],
+        "mutation_score": 0.6
+      },
+      "ai_run:20261202_204521_run01": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "survived": [],
+        "mutation_score": 1.0
+      },
+      "ai_run:20261202_204521_run02": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M02",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "survived": [],
+        "mutation_score": 1.0
+      },
+      "ai_run:20261202_204521_run03": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "survived": [
+          "M02"
+        ],
+        "mutation_score": 0.9
+      },
+      "ai_run:20261205_110037_run01": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "survived": [
+          "M02"
+        ],
+        "mutation_score": 0.9
+      },
+      "ai_run:20261205_110037_run02": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "survived": [
+          "M02"
+        ],
+        "mutation_score": 0.9
+      },
+      "ai_run:20261205_110037_run03": {
+        "baseline_passed": true,
+        "failing_on_correct_code": [],
+        "killed": [
+          "M01",
+          "M03",
+          "M04",
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10"
+        ],
+        "survived": [
+          "M02"
+        ],
+        "mutation_score": 0.9
+      }
+    }
+  },
+  "time": {
+    "llm_generation_minutes_per_run": 0.07,
+    "ai_tests": 8,
+    "manual_writing_minutes": null,
+    "manual_tests_written": 2,
+    "ai_review_minutes": null,
+    "ai_correction_minutes": null,
+    "notes": "",
+    "status": "incomplete: fill in eval/human_time.json"
+  },
+  "limits": [
+    "M02 (amount rounded before being sent to the gateway) survives in 4/6 LLM runs",
+    "number of cases varies between runs: 7 to 9 (same prompt, same model)"
   ]
 }
