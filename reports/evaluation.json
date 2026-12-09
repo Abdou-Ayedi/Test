@@ -1,11 +1,11 @@
 {
   "legacy_runs_ignored": 3,
   "error_rate": {
-    "generated": 48,
-    "schema_valid": 48,
-    "consistent": 48,
-    "correct": 48,
-    "error_rate_percent": 0.0,
+    "generated": 56,
+    "schema_valid": 56,
+    "consistent": 51,
+    "correct": 51,
+    "error_rate_percent": 8.9,
     "first_attempt_valid_runs": 6
   },
   "runs": [
@@ -133,6 +133,24 @@
         "gateway_exception": 1,
         "invalid_return": 1,
         "invalid_input": 3
+      }
+    },
+    {
+      "run": "20261209_183512_run01",
+      "model": "qwen2.5-coder:1.5b",
+      "temperature": 0.2,
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "generation_seconds": 62.05,
+      "tokens": 6126,
+      "generated": 8,
+      "schema_valid": 8,
+      "consistent": 3,
+      "correct": 3,
+      "wrong_predictions": [],
+      "scenarios": {
+        "accepted": 1,
+        "gateway_exception": 2
       }
     }
   ],
@@ -376,7 +394,7 @@
     }
   },
   "time": {
-    "llm_generation_minutes_per_run": 0.07,
+    "llm_generation_minutes_per_run": 0.207,
     "ai_tests": 8,
     "manual_writing_minutes": null,
     "manual_tests_written": 2,
@@ -387,6 +405,9 @@
   },
   "limits": [
     "M02 (amount rounded before being sent to the gateway) survives in 4/6 LLM runs",
-    "number of cases varies between runs: 7 to 9 (same prompt, same model)"
+    "scenario 'rejected' missing in 1/7 runs",
+    "scenario 'invalid_return' missing in 1/7 runs",
+    "scenario 'invalid_input' missing in 1/7 runs",
+    "number of cases varies between runs: 3 to 9 (same prompt, same model)"
   ]
 }

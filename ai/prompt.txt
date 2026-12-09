@@ -14,6 +14,19 @@ Rules:
 - Cover: accepted payment, rejected payment, gateway exceptions, invalid input
   data (empty reference, zero or negative amount) and interface errors
   (charge returning something that is not a PaymentResult).
+- Use this decision table exactly:
+    invalid reference or amount <= 0 -> mock.behavior "unused",
+      expected.error "ValueError", expected.gateway_called false
+    gateway itself raises an exception -> mock.behavior "raises",
+      expected.error must be that same exception, expected.gateway_called true
+    gateway returns a non-PaymentResult -> mock.behavior "returns_invalid",
+      expected.error "TypeError", expected.gateway_called true
+    gateway returns accepted PaymentResult -> mock.behavior "returns_result",
+      expected.status "confirmed", expected.gateway_called true
+    gateway returns rejected PaymentResult -> mock.behavior "returns_result",
+      expected.status "cancelled", expected.gateway_called true
+- Important: "raises" means PaymentGateway.charge raises. It is NOT how to
+  describe OrderService rejecting invalid input. For invalid input use "unused".
 - mock.behavior:
     "returns_result"  -> give mock.result (the PaymentResult returned)
     "raises"          -> give mock.exception (a Python built-in exception name,
@@ -25,7 +38,12 @@ Rules:
 - expected.transaction_id: the transaction id stored in the Order, or null.
 - expected.error: name of the Python built-in exception raised by
   OrderService.create, or null. Exactly one of status/error is null.
-- expected.gateway_called: true if charge must be called exactly once.
+- expected.gateway_called: false only for "unused"; true for every other behavior.
+- If an accepted result is returned, expected.transaction_id must equal the
+  result transaction_id. If a rejected result is returned, expected.status is
+  "cancelled" and expected.transaction_id is always null, even if the gateway
+  result contains a transaction id. For every error case, expected.status and
+  expected.transaction_id must both be null.
 - "name": unique snake_case Python identifier. "description": one sentence.
 - Read the source code carefully: expected values must match its real behavior.
 - Generate between 6 and 12 cases.

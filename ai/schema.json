@@ -49,7 +49,7 @@
           "status": {"enum": ["confirmed", "cancelled", null]},
           "transaction_id": {"type": ["string", "null"]},
           "error": {"type": ["string", "null"], "description": "Name of the Python built-in exception raised by OrderService.create, or null."},
-          "gateway_called": {"type": "boolean", "description": "Whether PaymentGateway.charge must be called exactly once."}
+          "gateway_called": {"type": "boolean",           "description": "False only when mock.behavior is unused; true for every other behavior."}
         }
       }
     }

@@ -1,15 +1,15 @@
 # Evaluation of the AI-generated integration tests
 
-Model(s): openai/gpt-oss-120b - 6 generation runs evaluated (3 older-format runs ignored)
+Model(s): openai/gpt-oss-120b, qwen2.5-coder:1.5b - 7 generation runs evaluated (3 older-format runs ignored)
 
 ## Summary
 
 | Metric | Value |
 |---|---|
-| Cases generated (all runs) | 48 |
-| Correct cases (pass on the correct code) | 48 (100%) |
-| LLM error rate | 0.0% |
-| Runs valid on first attempt | 6/6 |
+| Cases generated (all runs) | 56 |
+| Correct cases (pass on the correct code) | 51 (91%) |
+| LLM error rate | 8.9% |
+| Runs valid on first attempt | 6/7 |
 | Defects detected, AI tests | 90% |
 | Defects detected, AI tests with weak mocks | 60% |
 | Defects detected, manual tests | 50% |
@@ -28,6 +28,7 @@ A case is *correct* when its test passes on the correct code: a failing test mea
 | 20261205_110037_run01 | 1 | 8 | 8 | 8 | 8 | - |
 | 20261205_110037_run02 | 1 | 9 | 9 | 9 | 9 | - |
 | 20261205_110037_run03 | 1 | 8 | 8 | 8 | 8 | - |
+| 20261209_183512_run01 | 2 | 8 | 8 | 3 | 3 | - |
 
 ## 2. Stability
 
@@ -48,6 +49,7 @@ A case is *correct* when its test passes on the correct code: a failing test mea
 | 20261205_110037_run01 | 8 | 2 | 1 | 1 | 1 | 3 | 90% |
 | 20261205_110037_run02 | 9 | 2 | 2 | 1 | 1 | 3 | 90% |
 | 20261205_110037_run03 | 8 | 2 | 1 | 1 | 1 | 3 | 90% |
+| 20261209_183512_run01 | 3 | 1 | **0** | 2 | **0** | **0** | n/a |
 
 ## 3. Interface defect detection (mutation testing)
 
@@ -66,9 +68,12 @@ A case is *correct* when its test passes on the correct code: a failing test mea
 
 ## 4. Time
 
-LLM generation: 0.07 min per run. Human times are missing: fill in `eval/human_time.json`.
+LLM generation: 0.207 min per run. Human times are missing: fill in `eval/human_time.json`.
 
 ## 5. Measured limits of the AI
 
 - M02 (amount rounded before being sent to the gateway) survives in 4/6 LLM runs
-- number of cases varies between runs: 7 to 9 (same prompt, same model)
+- scenario 'rejected' missing in 1/7 runs
+- scenario 'invalid_return' missing in 1/7 runs
+- scenario 'invalid_input' missing in 1/7 runs
+- number of cases varies between runs: 3 to 9 (same prompt, same model)

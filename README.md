@@ -22,6 +22,30 @@ python eval/evaluate.py
 
 Le rapport d evaluation est produit dans `reports/evaluation.json`.
 
+## Dashboard React
+
+Le tableau de bord local permet de lancer le pipeline, de suivre ses étapes et
+de consulter les résultats et les explications en direct.
+
+```powershell
+npm install --prefix dashboard
+npm run dev --prefix dashboard
+```
+
+Ouvrir ensuite `http://127.0.0.1:5173`. Pour générer de nouveaux scénarios,
+installez/lancez Ollama, puis récupérez le modèle Qwen utilisé par défaut :
+
+```powershell
+ollama pull qwen2.5-coder:1.5b
+```
+
+Le dashboard détecte si Ollama et le modèle sont disponibles. Vous pouvez
+configurer `OLLAMA_HOST` et `OLLAMA_MODEL` dans l’environnement ou dans `.env`,
+puis activer « Régénérer avec l’IA ». Par défaut, le parcours réutilise les
+spécifications déjà présentes dans `ai/generated_specs.json`.
+L’application React et son API Python ne sont accessibles que depuis la
+machine locale. Les rapports restent produits dans `reports/`.
+
 ## Cycle IA
 
 1. Envoyer `ai/prompt.txt` et `ai/schema.json` a un modele.

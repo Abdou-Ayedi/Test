@@ -1,68 +1,77 @@
 [
   {
-    "name": "accepted_payment_success",
-    "description": "Payment accepted with transaction id",
-    "reference": "order123",
+    "name": "valid_reference_and_amount",
+    "description": "Charge is successful, transaction ID is stored in the Order.",
+    "reference": "12345",
     "amount": 100.0,
     "mock": {
       "behavior": "returns_result",
       "result": {
         "accepted": true,
-        "transaction_id": "tx123"
+        "transaction_id": "1234567890"
       }
     },
     "expected": {
       "status": "confirmed",
-      "transaction_id": "tx123",
+      "transaction_id": "1234567890",
       "error": null,
       "gateway_called": true
     }
   },
   {
-    "name": "rejected_payment",
-    "description": "Payment rejected by gateway",
-    "reference": "order124",
-    "amount": 50.0,
+    "name": "invalid_reference",
+    "description": "Charge fails due to invalid reference.",
+    "reference": "",
+    "amount": 100.0,
     "mock": {
-      "behavior": "returns_result",
-      "result": {
-        "accepted": false,
-        "transaction_id": null
-      }
-    },
-    "expected": {
-      "status": "cancelled",
-      "transaction_id": null,
-      "error": null,
-      "gateway_called": true
-    }
-  },
-  {
-    "name": "gateway_raises_runtime",
-    "description": "Gateway raises RuntimeError",
-    "reference": "order125",
-    "amount": 75.0,
-    "mock": {
-      "behavior": "raises",
-      "exception": "RuntimeError"
+      "behavior": "unused"
     },
     "expected": {
       "status": null,
       "transaction_id": null,
-      "error": "RuntimeError",
+      "error": "ValueError",
+      "gateway_called": false
+    }
+  },
+  {
+    "name": "invalid_amount",
+    "description": "Charge fails due to invalid amount.",
+    "reference": "12345",
+    "amount": 0.0,
+    "mock": {
+      "behavior": "unused"
+    },
+    "expected": {
+      "status": null,
+      "transaction_id": null,
+      "error": "ValueError",
+      "gateway_called": false
+    }
+  },
+  {
+    "name": "gateway_exception",
+    "description": "Charge fails due to a gateway exception.",
+    "reference": "12345",
+    "amount": 100.0,
+    "mock": {
+      "behavior": "raises",
+      "exception": "TimeoutError"
+    },
+    "expected": {
+      "status": null,
+      "transaction_id": null,
+      "error": "TimeoutError",
       "gateway_called": true
     }
   },
   {
-    "name": "gateway_returns_invalid_dict",
-    "description": "Gateway returns invalid object",
-    "reference": "order126",
-    "amount": 20.0,
+    "name": "gateway_returns_invalid_result",
+    "description": "Charge fails due to a gateway returning an invalid result.",
+    "reference": "12345",
+    "amount": 100.0,
     "mock": {
       "behavior": "returns_invalid",
-      "invalid_return": {
-        "error": "bad"
-      }
+      "invalid_return": "{'status': 'error'}"
     },
     "expected": {
       "status": null,
@@ -72,65 +81,39 @@
     }
   },
   {
-    "name": "empty_reference",
-    "description": "Empty reference triggers validation error",
-    "reference": "",
-    "amount": 10.0,
-    "mock": {
-      "behavior": "unused"
-    },
-    "expected": {
-      "status": null,
-      "transaction_id": null,
-      "error": "ValueError",
-      "gateway_called": false
-    }
-  },
-  {
-    "name": "zero_amount",
-    "description": "Zero amount triggers validation error",
-    "reference": "order127",
-    "amount": 0,
-    "mock": {
-      "behavior": "unused"
-    },
-    "expected": {
-      "status": null,
-      "transaction_id": null,
-      "error": "ValueError",
-      "gateway_called": false
-    }
-  },
-  {
-    "name": "negative_amount",
-    "description": "Negative amount triggers validation error",
-    "reference": "order128",
-    "amount": -5,
-    "mock": {
-      "behavior": "unused"
-    },
-    "expected": {
-      "status": null,
-      "transaction_id": null,
-      "error": "ValueError",
-      "gateway_called": false
-    }
-  },
-  {
-    "name": "accepted_payment_no_txid",
-    "description": "Payment accepted without transaction id",
-    "reference": "order129",
-    "amount": 30.0,
+    "name": "gateway_returns_accepted_payment",
+    "description": "Charge is successful and transaction ID is stored in the Order.",
+    "reference": "12345",
+    "amount": 100.0,
     "mock": {
       "behavior": "returns_result",
       "result": {
         "accepted": true,
-        "transaction_id": null
+        "transaction_id": "1234567890"
       }
     },
     "expected": {
       "status": "confirmed",
-      "transaction_id": null,
+      "transaction_id": "1234567890",
+      "error": null,
+      "gateway_called": true
+    }
+  },
+  {
+    "name": "gateway_returns_rejected_payment",
+    "description": "Charge is successful and transaction ID is stored in the Order.",
+    "reference": "12345",
+    "amount": 100.0,
+    "mock": {
+      "behavior": "returns_result",
+      "result": {
+        "accepted": false,
+        "transaction_id": "1234567890"
+      }
+    },
+    "expected": {
+      "status": "cancelled",
+      "transaction_id": "1234567890",
       "error": null,
       "gateway_called": true
     }

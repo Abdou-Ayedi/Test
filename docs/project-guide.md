@@ -61,7 +61,7 @@ lahami/
 │   ├── prompt.txt                #   Instructions sent to the LLM
 │   ├── schema.json               #   JSON Schema the LLM output must follow
 │   ├── spec_checks.py            #   Semantic checks the schema cannot express
-│   ├── generate.py               #   Calls the LLM (Groq), validates, retries, logs
+│   ├── generate.py               #   Calls a local Ollama/Qwen model, validates, retries, logs
 │   ├── export_tests.py           #   JSON specs -> pytest code (no AI)
 │   ├── examples.json             #   Hand-written example specs (fallback)
 │   ├── generated_specs.json      #   Last valid LLM output
@@ -85,8 +85,8 @@ lahami/
 │   └── mutation.json             #   Detailed mutation results
 │
 ├── .github/workflows/tests.yml   # CI: export + pytest on every push
-├── .env                          # GROQ_API_KEY (never committed)
-└── requirements.txt              # pytest, jsonschema, groq
+├── .env                          # OLLAMA_HOST and OLLAMA_MODEL (never committed)
+└── requirements.txt              # pytest, jsonschema
 ```
 
 ---
@@ -123,7 +123,7 @@ The project needs **two modules that communicate**, so there is an interaction t
 ```
                  ┌──────────────┐
  prompt.txt ───▶ │              │
- schema.json ──▶ │ generate.py  │ ──▶ Groq LLM ──▶ JSON answer
+ schema.json ──▶ │ generate.py  │ ──▶ Ollama / Qwen ──▶ JSON answer
  src/*.py ─────▶ │              │ ◀── validation errors (self-correction)
                  └──────┬───────┘
                         │ writes
@@ -156,7 +156,7 @@ The files communicate **only through files on disk**: each step produces the inp
 
 ## 6. Step 1 — Generate test cases with an LLM
 
-**File:** `ai/generate.py` · **Model:** `openai/gpt-oss-120b` via the Groq API
+**File:** `ai/generate.py` · **Model:** `qwen2.5-coder:1.5b` via the local Ollama API
 
 ### 6.1 What is sent to the LLM
 
@@ -168,7 +168,7 @@ The files communicate **only through files on disk**: each step produces the inp
 | `src/payment.py` and `src/orders.py` | The **real code**, so the LLM sees the exact contract and behavior instead of guessing. |
 | `ai/schema.json` | The exact output format the LLM must respect. |
 
-The API is called in **JSON mode** (`response_format={"type": "json_object"}`), so the answer is always parseable JSON.
+Ollama is called through its local `/api/chat` endpoint in JSON mode (`"format": "json"`), so the answer is constrained to JSON.
 
 ### 6.2 What the LLM produces: a specification, not code
 
@@ -378,7 +378,7 @@ The report lists automatically the weaknesses found: wrong predictions, mutants 
 
 ## 10. Results
 
-*Model `openai/gpt-oss-120b`, temperature 0.2, 6 runs evaluated. Full details: [reports/evaluation.md](../reports/evaluation.md).*
+*Ces résultats proviennent des 6 générations historiques avec `openai/gpt-oss-120b` (avant le passage à Ollama/Qwen), température 0.2. Ils restent consultables dans [reports/evaluation.md](../reports/evaluation.md).*
 
 | Metric | Result |
 |---|---|
@@ -412,7 +412,7 @@ The report lists automatically the weaknesses found: wrong predictions, mutants 
 | Choice | Justification |
 |---|---|
 | **Python + pytest + `unittest.mock`** | Standard tools, listed among the subject's suggestions. `unittest.mock` provides `create_autospec`, which is central to mock relevance. |
-| **Groq API, `openai/gpt-oss-120b`** | Free tier, very fast inference (about 4 s per run), supports JSON mode. The model is configurable (`--model` or `GROQ_MODEL`). |
+| **Ollama, `qwen2.5-coder:1.5b`** | Compact 986 MB model specialized for code, with a 32K context window and JSON mode support. The model and Ollama host are configurable (`--model` / `OLLAMA_MODEL` and `--base-url` / `OLLAMA_HOST`). |
 | **Single agent, no framework** | The task is linear: one prompt, one structured answer, one validation loop. A multi-agent framework would add complexity without benefit. The self-correction loop gives the main benefit of an agent (feedback from a tool) with very little code. |
 | **LLM writes JSON, not code** | The output can be validated, measured case by case, and always produces valid Python. |
 | **Two-layer validation + self-correction** | The schema catches format errors; `spec_checks.py` catches semantic errors. Both are fed back to the LLM. |
@@ -430,10 +430,17 @@ The report lists automatically the weaknesses found: wrong predictions, mutants 
 python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file at the project root (it is ignored by git):
+Install and start Ollama, then download the default Qwen model:
 
+```powershell
+ollama pull qwen2.5-coder:1.5b
 ```
-GROQ_API_KEY=gsk_your_key_here
+
+Optionally set local Ollama configuration in `.env` at the project root (ignored by git):
+
+```text
+OLLAMA_HOST=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen2.5-coder:1.5b
 ```
 
 ### Full pipeline

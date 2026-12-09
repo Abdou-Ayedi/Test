@@ -1,4 +1,4 @@
-"""Generate integration test specifications with an LLM (Groq).
+"""Generate integration test specifications with a local Ollama model.
 
 Pipeline:
     prompt.txt + source code + schema.json  ->  LLM  ->  JSON  ->  validation
@@ -11,7 +11,7 @@ ai/export_tests.py.
 Usage:
     python ai/generate.py                 # 1 run
     python ai/generate.py --runs 5        # 5 runs (variability of the model)
-    python ai/generate.py --temperature 0.7 --model llama-3.3-70b-versatile
+    python ai/generate.py --temperature 0.7 --model qwen2.5-coder:1.5b
 """
 
 import argparse
@@ -21,6 +21,8 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from jsonschema import Draft202012Validator
 
@@ -34,12 +36,12 @@ SOURCE_FILES = [ROOT / "src" / "payment.py", ROOT / "src" / "orders.py"]
 RUNS_DIR = ROOT / "ai" / "runs"
 OUTPUT_PATH = ROOT / "ai" / "generated_specs.json"
 
-#DEFAULT_MODEL = "llama-3.3-70b-versatile"
-DEFAULT_MODEL = "openai/gpt-oss-120b"
+DEFAULT_MODEL = "qwen2.5-coder:1.5b"
+DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
 
 
 def load_dotenv(path: Path = ROOT / ".env") -> None:
-    """Minimal .env loader (KEY=VALUE lines) so the key never lives in code."""
+    """Load local Ollama settings from .env without overwriting the environment."""
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -95,29 +97,62 @@ def validate(payload, schema: dict) -> tuple[list, list[str], int]:
     return cases, errors, valid_cases
 
 
-def call_llm(client, model: str, messages: list[dict], temperature: float):
+def call_llm(
+    model: str,
+    messages: list[dict],
+    temperature: float,
+    base_url: str = DEFAULT_OLLAMA_HOST,
+) -> tuple[str, float, dict[str, int | None]]:
     start = time.perf_counter()
-    response = client.chat.completions.create(
-        model=model,
-        messages=messages,
-        temperature=temperature,
-        response_format={"type": "json_object"},
+    request = Request(
+        f"{base_url.rstrip('/')}/api/chat",
+        data=json.dumps({
+            "model": model,
+            "messages": messages,
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": temperature},
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
     )
+    try:
+        with urlopen(request, timeout=600) as response:
+            payload = json.load(response)
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace").strip()
+        raise RuntimeError(
+            f"Ollama returned HTTP {exc.code}: {detail or exc.reason}"
+        ) from exc
+    except URLError as exc:
+        raise RuntimeError(
+            f"Cannot connect to Ollama at {base_url}: {exc.reason}. "
+            "Start Ollama and verify OLLAMA_HOST."
+        ) from exc
+
     latency = time.perf_counter() - start
-    usage = response.usage
+    message = payload.get("message") if isinstance(payload, dict) else None
+    if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+        raise RuntimeError("Ollama response did not contain message.content.")
     tokens = {
-        "prompt": getattr(usage, "prompt_tokens", None),
-        "completion": getattr(usage, "completion_tokens", None),
+        "prompt": payload.get("prompt_eval_count"),
+        "completion": payload.get("eval_count"),
     }
-    return response.choices[0].message.content, latency, tokens
+    return message["content"], latency, tokens
 
 
-def generate_once(client, model, schema, temperature, max_retries) -> dict:
+def generate_once(
+    model: str,
+    schema: dict,
+    temperature: float,
+    max_retries: int,
+    base_url: str = DEFAULT_OLLAMA_HOST,
+) -> dict:
     """One generation, with up to `max_retries` self-correction attempts."""
     messages = build_messages(schema)
     attempts = []
     for attempt in range(1, max_retries + 2):
-        raw, latency, tokens = call_llm(client, model, messages, temperature)
+        raw, latency, tokens = call_llm(model, messages, temperature, base_url)
         try:
             payload = json.loads(raw)
             cases, errors, valid_cases = validate(payload, schema)
@@ -150,28 +185,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--runs", type=int, default=1)
-    parser.add_argument("--model", default=None, help=f"default: $GROQ_MODEL or {DEFAULT_MODEL}")
+    parser.add_argument("--model", default=None, help=f"default: $OLLAMA_MODEL or {DEFAULT_MODEL}")
+    parser.add_argument("--base-url", default=None,
+                        help=f"default: $OLLAMA_HOST or {DEFAULT_OLLAMA_HOST}")
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--max-retries", type=int, default=1,
                         help="self-correction attempts after an invalid output")
     args = parser.parse_args()
 
     load_dotenv()
-    if not os.environ.get("GROQ_API_KEY"):
-        print("GROQ_API_KEY is missing: add it to .env or to the environment.", file=sys.stderr)
-        return 1
-
-    from groq import Groq
-
-    client = Groq()
-    model = args.model or os.environ.get("GROQ_MODEL", DEFAULT_MODEL)
+    model = args.model or os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL)
+    base_url = args.base_url or os.environ.get("OLLAMA_HOST", DEFAULT_OLLAMA_HOST)
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     last_valid = None
     for i in range(1, args.runs + 1):
-        result = generate_once(client, model, schema, args.temperature, args.max_retries)
+        result = generate_once(model, schema, args.temperature, args.max_retries, base_url)
         record = {
             "model": model,
             "temperature": args.temperature,

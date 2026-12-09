@@ -1,0 +1,220 @@
+{
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "timestamp": "2026-12-09T18:41:13",
+  "valid": false,
+  "cases": [
+    {
+      "name": "valid_reference_and_amount",
+      "description": "Charge is successful and the transaction ID is stored in the Order.",
+      "reference": "12345",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": "1234567890"
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": "1234567890",
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "valid_reference_and_zero_amount",
+      "description": "Charge is successful and the transaction ID is stored in the Order.",
+      "reference": "12345",
+      "amount": 0.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": "1234567890"
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": "1234567890",
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "valid_reference_and_negative_amount",
+      "description": "Charge is successful and the transaction ID is stored in the Order.",
+      "reference": "12345",
+      "amount": -100.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": "1234567890"
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": "1234567890",
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "invalid_reference",
+      "description": "Charge fails with a ValueError.",
+      "reference": "",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "unused",
+        "expected": {
+          "status": null,
+          "transaction_id": null,
+          "error": "ValueError",
+          "gateway_called": false
+        }
+      }
+    },
+    {
+      "name": "invalid_amount",
+      "description": "Charge fails with a ValueError.",
+      "reference": "12345",
+      "amount": 0.0,
+      "mock": {
+        "behavior": "unused",
+        "expected": {
+          "status": null,
+          "transaction_id": null,
+          "error": "ValueError",
+          "gateway_called": false
+        }
+      }
+    },
+    {
+      "name": "gateway_exception",
+      "description": "Charge fails with a ConnectionError.",
+      "reference": "12345",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "raises",
+        "exception": "ConnectionError",
+        "expected": {
+          "status": null,
+          "transaction_id": null,
+          "error": "ConnectionError",
+          "gateway_called": true
+        }
+      }
+    },
+    {
+      "name": "gateway_returns_invalid_result",
+      "description": "Charge fails with a TypeError.",
+      "reference": "12345",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_invalid",
+        "invalid_return": "invalid",
+        "expected": {
+          "status": null,
+          "transaction_id": null,
+          "error": "TypeError",
+          "gateway_called": true
+        }
+      }
+    },
+    {
+      "name": "gateway_returns_accepted_result",
+      "description": "Charge is successful and the transaction ID is stored in the Order.",
+      "reference": "12345",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": "1234567890"
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": "1234567890",
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "gateway_returns_rejected_result",
+      "description": "Charge is successful and the transaction ID is stored in the Order.",
+      "reference": "12345",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": false,
+          "transaction_id": "1234567890"
+        }
+      },
+      "expected": {
+        "status": "cancelled",
+        "transaction_id": "1234567890",
+        "error": null,
+        "gateway_called": true
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "latency_seconds": 14.532,
+      "tokens": {
+        "prompt": 1772,
+        "completion": 1112
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"valid reference and amount\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"valid reference and zero amount\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"valid reference and negative amount\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"invalid reference\",\n      \"description\": \"Charge fails with a ValueError.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"unused\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"ValueError\",\n          \"gateway_called\": false\n        }\n      }\n    },\n    {\n      \"name\": \"invalid amount\",\n      \"description\": \"Charge fails with a ValueError.\",\n      \"reference\": \"12345\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"unused\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"ValueError\",\n          \"gateway_called\": false\n        }\n      }\n    },\n    {\n      \"name\": \"gateway exception\",\n      \"description\": \"Charge fails with a ConnectionError.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ConnectionError\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"ConnectionError\",\n          \"gateway_called\": true\n        }\n      }\n    },\n    {\n      \"name\": \"gateway returns invalid result\",\n      \"description\": \"Charge fails with a TypeError.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"invalid\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"TypeError\",\n          \"gateway_called\": true\n        }\n      }\n    },\n    {\n      \"name\": \"gateway returns accepted result\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"gateway returns rejected result\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": false,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"cancelled\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 9,
+      "valid_cases": 0,
+      "errors": [
+        "tests/0/name: 'valid reference and amount' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/1/name: 'valid reference and zero amount' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/2/name: 'valid reference and negative amount' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/3: 'expected' is a required property",
+        "tests/3/name: 'invalid reference' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/3/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "tests/4: 'expected' is a required property",
+        "tests/4/name: 'invalid amount' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/4/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "tests/5: 'expected' is a required property",
+        "tests/5/name: 'gateway exception' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/5/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "tests/6: 'expected' is a required property",
+        "tests/6/name: 'gateway returns invalid result' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/6/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "tests/7/name: 'gateway returns accepted result' does not match '^[a-z][a-z0-9_]*$'",
+        "tests/8/name: 'gateway returns rejected result' does not match '^[a-z][a-z0-9_]*$'",
+        "names are not Python identifiers: ['valid reference and amount', 'valid reference and zero amount', 'valid reference and negative amount', 'invalid reference', 'invalid amount', 'gateway exception', 'gateway returns invalid result', 'gateway returns accepted result', 'gateway returns rejected result']"
+      ]
+    },
+    {
+      "attempt": 2,
+      "latency_seconds": 14.26,
+      "tokens": {
+        "prompt": 3344,
+        "completion": 1113
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"valid_reference_and_amount\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"valid_reference_and_zero_amount\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"valid_reference_and_negative_amount\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"invalid_reference\",\n      \"description\": \"Charge fails with a ValueError.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"unused\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"ValueError\",\n          \"gateway_called\": false\n        }\n      }\n    },\n    {\n      \"name\": \"invalid_amount\",\n      \"description\": \"Charge fails with a ValueError.\",\n      \"reference\": \"12345\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"unused\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"ValueError\",\n          \"gateway_called\": false\n        }\n      }\n    },\n    {\n      \"name\": \"gateway_exception\",\n      \"description\": \"Charge fails with a ConnectionError.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ConnectionError\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"ConnectionError\",\n          \"gateway_called\": true\n        }\n      }\n    },\n    {\n      \"name\": \"gateway_returns_invalid_result\",\n      \"description\": \"Charge fails with a TypeError.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"invalid\",\n        \"expected\": {\n          \"status\": null,\n          \"transaction_id\": null,\n          \"error\": \"TypeError\",\n          \"gateway_called\": true\n        }\n      }\n    },\n    {\n      \"name\": \"gateway_returns_accepted_result\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"gateway_returns_rejected_result\",\n      \"description\": \"Charge is successful and the transaction ID is stored in the Order.\",\n      \"reference\": \"12345\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": false,\n          \"transaction_id\": \"1234567890\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"cancelled\",\n        \"transaction_id\": \"1234567890\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 9,
+      "valid_cases": 4,
+      "errors": [
+        "tests/3: 'expected' is a required property",
+        "tests/3/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "tests/4: 'expected' is a required property",
+        "tests/4/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "tests/5: 'expected' is a required property",
+        "tests/5/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "tests/6: 'expected' is a required property",
+        "tests/6/mock: Additional properties are not allowed ('expected' was unexpected)",
+        "gateway_returns_rejected_result: expected.transaction_id must be None for this payment result"
+      ]
+    }
+  ]
+}

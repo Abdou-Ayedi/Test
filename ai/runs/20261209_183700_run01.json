@@ -1,0 +1,217 @@
+{
+  "model": "qwen2.5-coder:1.5b",
+  "temperature": 0.2,
+  "timestamp": "2026-12-09T18:38:09",
+  "valid": false,
+  "cases": [
+    {
+      "name": "create_with_valid_reference_and_amount",
+      "description": "Verifies that OrderService.create creates an order with a valid reference and amount.",
+      "reference": "order123",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_result",
+        "result": {
+          "accepted": true,
+          "transaction_id": "12345"
+        }
+      },
+      "expected": {
+        "status": "confirmed",
+        "transaction_id": "12345",
+        "error": null,
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "create_with_invalid_reference",
+      "description": "Verifies that OrderService.create raises a ValueError when the reference is empty.",
+      "reference": "",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "raises",
+        "exception": "ValueError"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "create_with_zero_amount",
+      "description": "Verifies that OrderService.create raises a ValueError when the amount is zero.",
+      "reference": "order123",
+      "amount": 0.0,
+      "mock": {
+        "behavior": "raises",
+        "exception": "ValueError"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "create_with_negative_amount",
+      "description": "Verifies that OrderService.create raises a ValueError when the amount is negative.",
+      "reference": "order123",
+      "amount": -100.0,
+      "mock": {
+        "behavior": "raises",
+        "exception": "ValueError"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "ValueError",
+        "gateway_called": false
+      }
+    },
+    {
+      "name": "create_with_gateway_exception",
+      "description": "Verifies that OrderService.create raises a PaymentGatewayException when the gateway raises an exception.",
+      "reference": "order123",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "raises",
+        "exception": "PaymentGatewayException"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "PaymentGatewayException",
+        "gateway_called": true
+      }
+    },
+    {
+      "name": "create_with_invalid_gateway_response",
+      "description": "Verifies that OrderService.create raises a TypeError when the gateway returns an invalid response.",
+      "reference": "order123",
+      "amount": 100.0,
+      "mock": {
+        "behavior": "returns_invalid",
+        "invalid_return": "{'status': 'error', 'message': 'Invalid transaction'}"
+      },
+      "expected": {
+        "status": null,
+        "transaction_id": null,
+        "error": "TypeError",
+        "gateway_called": true
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "latency_seconds": 12.764,
+      "tokens": {
+        "prompt": 1520,
+        "completion": 947
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"create_with_valid_reference_and_amount\",\n      \"description\": \"Verifies that OrderService.create creates an order with a valid reference and amount.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"12345\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"12345\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_reference\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the reference is empty.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_zero_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is zero.\",\n      \"reference\": \"order123\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_negative_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is negative.\",\n      \"reference\": \"order123\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_exception\",\n      \"description\": \"Verifies that OrderService.create raises a PaymentGatewayException when the gateway raises an exception.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"PaymentGatewayException\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"PaymentGatewayException\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_gateway_response\",\n      \"description\": \"Verifies that OrderService.create raises a TypeError when the gateway returns an invalid response.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"{'status': 'error', 'message': 'Invalid transaction'}\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"TypeError\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_timeout\",\n      \"description\": \"Verifies that OrderService.create raises a TimeoutError when the gateway times out.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"TimeoutError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"TimeoutError\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_connection_error\",\n      \"description\": \"Verifies that OrderService.create raises a ConnectionError when the gateway connection fails.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ConnectionError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ConnectionError\",\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 8,
+      "valid_cases": 4,
+      "errors": [
+        "create_with_invalid_reference: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_zero_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_negative_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_gateway_exception: mock.exception 'PaymentGatewayException' is not a Python built-in exception",
+        "create_with_gateway_exception: expected.error 'PaymentGatewayException' is not a Python built-in exception"
+      ]
+    },
+    {
+      "attempt": 2,
+      "latency_seconds": 11.788,
+      "tokens": {
+        "prompt": 2595,
+        "completion": 720
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"create_with_valid_reference_and_amount\",\n      \"description\": \"Verifies that OrderService.create creates an order with a valid reference and amount.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"12345\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"12345\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_reference\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the reference is empty.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_zero_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is zero.\",\n      \"reference\": \"order123\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_negative_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is negative.\",\n      \"reference\": \"order123\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_exception\",\n      \"description\": \"Verifies that OrderService.create raises a PaymentGatewayException when the gateway raises an exception.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"PaymentGatewayException\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"PaymentGatewayException\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_gateway_response\",\n      \"description\": \"Verifies that OrderService.create raises a TypeError when the gateway returns an invalid response.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"{'status': 'error', 'message': 'Invalid transaction'}\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"TypeError\",\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 6,
+      "valid_cases": 2,
+      "errors": [
+        "create_with_invalid_reference: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_zero_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_negative_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_gateway_exception: mock.exception 'PaymentGatewayException' is not a Python built-in exception",
+        "create_with_gateway_exception: expected.error 'PaymentGatewayException' is not a Python built-in exception"
+      ]
+    },
+    {
+      "attempt": 3,
+      "latency_seconds": 11.64,
+      "tokens": {
+        "prompt": 3443,
+        "completion": 720
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"create_with_valid_reference_and_amount\",\n      \"description\": \"Verifies that OrderService.create creates an order with a valid reference and amount.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"12345\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"12345\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_reference\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the reference is empty.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_zero_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is zero.\",\n      \"reference\": \"order123\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_negative_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is negative.\",\n      \"reference\": \"order123\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_exception\",\n      \"description\": \"Verifies that OrderService.create raises a PaymentGatewayException when the gateway raises an exception.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"PaymentGatewayException\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"PaymentGatewayException\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_gateway_response\",\n      \"description\": \"Verifies that OrderService.create raises a TypeError when the gateway returns an invalid response.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"{'status': 'error', 'message': 'Invalid transaction'}\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"TypeError\",\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 6,
+      "valid_cases": 2,
+      "errors": [
+        "create_with_invalid_reference: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_zero_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_negative_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_gateway_exception: mock.exception 'PaymentGatewayException' is not a Python built-in exception",
+        "create_with_gateway_exception: expected.error 'PaymentGatewayException' is not a Python built-in exception"
+      ]
+    },
+    {
+      "attempt": 4,
+      "latency_seconds": 11.469,
+      "tokens": {
+        "prompt": 2786,
+        "completion": 720
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"create_with_valid_reference_and_amount\",\n      \"description\": \"Verifies that OrderService.create creates an order with a valid reference and amount.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"12345\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"12345\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_reference\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the reference is empty.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_zero_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is zero.\",\n      \"reference\": \"order123\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_negative_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is negative.\",\n      \"reference\": \"order123\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_exception\",\n      \"description\": \"Verifies that OrderService.create raises a PaymentGatewayException when the gateway raises an exception.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"PaymentGatewayException\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"PaymentGatewayException\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_gateway_response\",\n      \"description\": \"Verifies that OrderService.create raises a TypeError when the gateway returns an invalid response.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"{'status': 'error', 'message': 'Invalid transaction'}\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"TypeError\",\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 6,
+      "valid_cases": 2,
+      "errors": [
+        "create_with_invalid_reference: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_zero_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_negative_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_gateway_exception: mock.exception 'PaymentGatewayException' is not a Python built-in exception",
+        "create_with_gateway_exception: expected.error 'PaymentGatewayException' is not a Python built-in exception"
+      ]
+    },
+    {
+      "attempt": 5,
+      "latency_seconds": 10.268,
+      "tokens": {
+        "prompt": 3634,
+        "completion": 720
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"create_with_valid_reference_and_amount\",\n      \"description\": \"Verifies that OrderService.create creates an order with a valid reference and amount.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"12345\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"12345\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_reference\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the reference is empty.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_zero_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is zero.\",\n      \"reference\": \"order123\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_negative_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is negative.\",\n      \"reference\": \"order123\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_exception\",\n      \"description\": \"Verifies that OrderService.create raises a PaymentGatewayException when the gateway raises an exception.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"PaymentGatewayException\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"PaymentGatewayException\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_gateway_response\",\n      \"description\": \"Verifies that OrderService.create raises a TypeError when the gateway returns an invalid response.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"{'status': 'error', 'message': 'Invalid transaction'}\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"TypeError\",\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 6,
+      "valid_cases": 2,
+      "errors": [
+        "create_with_invalid_reference: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_zero_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_negative_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_gateway_exception: mock.exception 'PaymentGatewayException' is not a Python built-in exception",
+        "create_with_gateway_exception: expected.error 'PaymentGatewayException' is not a Python built-in exception"
+      ]
+    },
+    {
+      "attempt": 6,
+      "latency_seconds": 11.22,
+      "tokens": {
+        "prompt": 3531,
+        "completion": 720
+      },
+      "raw_response": "{\n  \"tests\": [\n    {\n      \"name\": \"create_with_valid_reference_and_amount\",\n      \"description\": \"Verifies that OrderService.create creates an order with a valid reference and amount.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_result\",\n        \"result\": {\n          \"accepted\": true,\n          \"transaction_id\": \"12345\"\n        }\n      },\n      \"expected\": {\n        \"status\": \"confirmed\",\n        \"transaction_id\": \"12345\",\n        \"error\": null,\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_reference\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the reference is empty.\",\n      \"reference\": \"\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_zero_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is zero.\",\n      \"reference\": \"order123\",\n      \"amount\": 0.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_negative_amount\",\n      \"description\": \"Verifies that OrderService.create raises a ValueError when the amount is negative.\",\n      \"reference\": \"order123\",\n      \"amount\": -100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"ValueError\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"ValueError\",\n        \"gateway_called\": false\n      }\n    },\n    {\n      \"name\": \"create_with_gateway_exception\",\n      \"description\": \"Verifies that OrderService.create raises a PaymentGatewayException when the gateway raises an exception.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"raises\",\n        \"exception\": \"PaymentGatewayException\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"PaymentGatewayException\",\n        \"gateway_called\": true\n      }\n    },\n    {\n      \"name\": \"create_with_invalid_gateway_response\",\n      \"description\": \"Verifies that OrderService.create raises a TypeError when the gateway returns an invalid response.\",\n      \"reference\": \"order123\",\n      \"amount\": 100.0,\n      \"mock\": {\n        \"behavior\": \"returns_invalid\",\n        \"invalid_return\": \"{'status': 'error', 'message': 'Invalid transaction'}\"\n      },\n      \"expected\": {\n        \"status\": null,\n        \"transaction_id\": null,\n        \"error\": \"TypeError\",\n        \"gateway_called\": true\n      }\n    }\n  ]\n}",
+      "cases_count": 6,
+      "valid_cases": 2,
+      "errors": [
+        "create_with_invalid_reference: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_zero_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_negative_amount: mock.behavior is 'raises' but expected.gateway_called is false",
+        "create_with_gateway_exception: mock.exception 'PaymentGatewayException' is not a Python built-in exception",
+        "create_with_gateway_exception: expected.error 'PaymentGatewayException' is not a Python built-in exception"
+      ]
+    }
+  ]
+}
